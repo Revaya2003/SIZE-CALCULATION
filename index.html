@@ -3,25 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#2563eb">
+<meta name="theme-color" content="#3b5bdb">
 <title>Isi Acak dari Rata-rata</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root{
   color-scheme:light dark;
-  --bg:light-dark(#f4f4f5,#0f1115);
-  --card:light-dark(#ffffff,#181b22);
-  --field:light-dark(#fafafa,#111318);
-  --ink:light-dark(#18181b,#f4f4f5);
+  --bg:light-dark(#f1f5f9,#0f141b);
+  --card:light-dark(#ffffff,#161d27);
+  --field:light-dark(#f8fafc,#10161f);
+  --ink:light-dark(#1e293b,#e2e8f0);
   --muted:light-dark(#64748b,#94a3b8);
-  --line:light-dark(#e2e8f0,#2a303c);
-  --acc:light-dark(#2563eb,#3b82f6);
-  --acc-h:light-dark(#1d4ed8,#2563eb);
-  --warn-bg:light-dark(#fef3c7,#3b2a10);
+  --line:light-dark(#e2e8f0,#263244);
+  --line-s:light-dark(#cbd5e1,#334155);
+  --acc:light-dark(#3b5bdb,#5c7cfa);
+  --acc-h:light-dark(#364fc7,#748ffc);
+  --acc-soft:light-dark(#edf2ff,rgba(92,124,250,.15));
+  --teal:light-dark(#0f766e,#2dd4bf);
+  --teal-h:light-dark(#115e59,#5eead4);
+  --teal-ink:light-dark(#ffffff,#082f2c);
+  --teal-soft:light-dark(#f0fdfa,rgba(45,212,191,.12));
+  --teal-line:light-dark(#99f6e4,rgba(45,212,191,.28));
+  --warn-bg:light-dark(#fef3c7,rgba(245,158,11,.15));
   --warn-ink:light-dark(#92400e,#fcd34d);
-  --ok:light-dark(#16a34a,#22c55e);
-  --r:10px;
+  --ok:light-dark(#15803d,#22c55e);
+  --shadow:light-dark(0 1px 3px rgba(15,23,42,.05),0 1px 4px rgba(0,0,0,.28));
+  --r:12px;
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
@@ -32,47 +40,111 @@ body{
   color:var(--ink);
   font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
-main{max-width:1180px;margin:auto;padding:20px clamp(14px,3vw,28px) 36px}
+main{max-width:1280px;margin:auto;padding:20px clamp(14px,3vw,28px) 40px}
+
+/* Header & Tab */
 header{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
   margin-bottom:18px;flex-wrap:wrap;
 }
-h1{font-size:20px;margin:0;letter-spacing:-.02em}
-.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:38px;height:38px;border-radius:10px;flex:none;
+  background:var(--acc);color:#fff;
+  display:grid;place-items:center;
+  font-weight:700;font-size:20px;letter-spacing:-.02em;
+}
+h1{font-size:19px;margin:0;letter-spacing:-.02em;line-height:1.2}
+.sub{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.top-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.tabs{
+  display:inline-flex;padding:4px;gap:4px;
+  background:var(--card);border:1px solid var(--line);
+  border-radius:10px;box-shadow:var(--shadow);
+}
+.tab{
+  height:32px;padding:0 14px;border:0;border-radius:7px;
+  background:transparent;color:var(--muted);
+  font:600 13px/1 inherit;cursor:pointer;
+  transition:background .15s,color .15s;
+}
+.tab:hover{color:var(--ink)}
+.tab.active{background:var(--acc);color:#fff}
+.tab.active[data-tab="2"]{background:var(--teal);color:var(--teal-ink)}
+
+/* Workspace Layout per Tab */
+.workspace{display:grid;gap:16px;align-items:start}
+main[data-tab="1"] .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+main[data-tab="1"] #cardSelisih{display:none}
+
+main[data-tab="2"] .workspace{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+main[data-tab="2"] #cardInput{grid-column:1 / -1}
+main[data-tab="2"] .input-body{
+  display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);
+  gap:16px;align-items:start;
+}
+main[data-tab="2"] #blok{height:184px}
+main[data-tab="2"] .params{margin-top:0}
+
+@media(max-width:880px){
+  main[data-tab="1"] .workspace,
+  main[data-tab="2"] .workspace,
+  main[data-tab="2"] .input-body{grid-template-columns:1fr}
+  main[data-tab="2"] #cardInput{grid-column:auto}
+}
+
+/* Cards & Controls */
 .card{
   background:var(--card);
   border:1px solid var(--line);
   border-radius:var(--r);
   padding:16px;
+  box-shadow:var(--shadow);
 }
+.card.accent-random{border-top:3px solid var(--acc)}
+.card.accent-selisih{border-top:3px solid var(--teal)}
+
 .head{
   display:flex;align-items:center;justify-content:space-between;
   gap:8px;margin-bottom:10px;flex-wrap:wrap;
 }
-.head h2{font-size:14px;font-weight:600;margin:0}
+.title-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.head h2{font-size:14px;font-weight:700;margin:0}
+.tag{
+  font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;
+  background:var(--acc-soft);color:var(--acc);
+}
+.tag.teal{background:var(--teal-soft);color:var(--teal)}
+
 .btns{display:flex;gap:6px;flex-wrap:wrap}
 button{
   font:600 13px/1 inherit;
   height:34px;padding:0 12px;
-  border-radius:7px;border:1px solid var(--line);
+  border-radius:8px;border:1px solid var(--line);
   background:var(--field);color:var(--ink);
-  cursor:pointer;transition:background .12s,border-color .12s;
+  cursor:pointer;transition:background .12s,border-color .12s,color .12s;
 }
-button:hover{border-color:var(--muted)}
+button:hover{border-color:var(--line-s)}
 button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
 button.primary:hover{background:var(--acc-h);border-color:var(--acc-h)}
-button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+button.teal-btn{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+button.teal-btn:hover{background:var(--teal-h);border-color:var(--teal-h)}
+button.ok{background:var(--ok)!important;border-color:var(--ok)!important;color:#fff!important}
+
 textarea{
-  width:100%;height:300px;resize:vertical;display:block;
-  font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  width:100%;height:320px;resize:vertical;display:block;
+  font:13.5px/21px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   font-variant-numeric:tabular-nums;
   color:var(--ink);background:var(--field);
   border:1px solid var(--line);border-radius:8px;
-  padding:10px 12px;white-space:pre;tab-size:10;
+  padding:10px 12px;white-space:pre;tab-size:9;
 }
+main[data-tab="1"] #hasil{height:376px}
 textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+#hasil2:focus{outline-color:var(--teal)}
+
+/* Params */
 .params{
   display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
   margin-top:12px;
@@ -81,41 +153,92 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
 .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 .field input[type=text],.field input[type=number],.field select{
   width:100%;height:36px;padding:0 10px;
-  font:14px inherit;font-variant-numeric:tabular-nums;
+  font:13.5px inherit;font-variant-numeric:tabular-nums;
   color:var(--ink);background:var(--field);
-  border:1px solid var(--line);border-radius:7px;
+  border:1px solid var(--line);border-radius:8px;
 }
 .field select{cursor:pointer}
 .stepper{display:flex;gap:4px}
 .stepper button{width:34px;height:36px;padding:0;font-size:16px;flex:none}
 .stepper input{text-align:center;flex:1}
 .opt{
-  display:flex;align-items:center;gap:8px;
-  margin-top:12px;font-size:13px;color:var(--muted);user-select:none;
+  display:inline-flex;align-items:center;gap:8px;
+  margin-top:12px;font-size:13px;color:var(--muted);user-select:none;cursor:pointer;
 }
 .opt input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+
+/* Status & Selisih Total Gutter */
 .status{
   margin-bottom:10px;font-size:12.5px;color:var(--muted);
-  min-height:18px;
+  min-height:22px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
 }
 .status.warn{
   background:var(--warn-bg);color:var(--warn-ink);
-  padding:8px 10px;border-radius:7px;
+  padding:8px 10px;border-radius:8px;
+}
+.check-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;
+  background:var(--teal-soft);color:var(--teal);border:1px solid var(--teal-line);
+}
+.check-pill.warn{
+  background:var(--warn-bg);color:var(--warn-ink);border-color:transparent;
+}
+
+.selisih-wrap{
+  display:flex;align-items:stretch;gap:0;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--field);overflow:hidden;
+}
+.selisih-wrap textarea{
+  border:0;border-radius:0;flex:1;min-width:0;
+}
+.selisih-wrap textarea:focus{outline:none}
+.selisih-wrap:focus-within{outline:2px solid var(--teal);outline-offset:1px}
+
+.total-col{
+  width:78px;flex:none;
+  border-left:1px dashed var(--line-s);
+  background:var(--teal-soft);
+  user-select:none;display:flex;flex-direction:column;
+}
+.total-gutter{
+  height:320px;overflow:hidden;
+  padding:10px 8px 28px;
+  font:13.5px/21px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  text-align:right;color:var(--teal);
+}
+.total-gutter div{white-space:nowrap}
+.total-gutter .hdr{font-weight:700;opacity:.85}
+.total-gutter .bad{color:var(--warn-ink);font-weight:700}
+.hint{
+  margin:8px 0 0;font-size:12px;color:var(--muted);
 }
 </style>
 </head>
 <body>
-<main>
+<main id="app" data-tab="1">
   <header>
-    <div>
-      <h1>Isi Acak dari Rata-rata</h1>
-      <p class="sub">Tempel dari Excel → otomatis isi baris <code>-</code> dengan rata-rata tepat, batas atas/bawah ketat, dan aturan mutlak kiri ≥ kanan.</p>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">±</div>
+      <div>
+        <h1>Isi Acak dari Rata-rata</h1>
+        <p class="sub">Rata-rata tepat • Batas ketat • Aturan mutlak kiri ≥ kanan</p>
+      </div>
     </div>
-    <button id="themeBtn" type="button" title="Ubah tema">Tema</button>
+
+    <div class="top-right">
+      <div class="tabs" role="tablist" aria-label="Pilih tampilan tabel">
+        <button id="tab1" class="tab active" data-tab="1" role="tab" aria-selected="true" type="button">Tabel 1: Random</button>
+        <button id="tab2" class="tab" data-tab="2" role="tab" aria-selected="false" type="button">Tabel 2: Random + Selisih</button>
+      </div>
+      <button id="themeBtn" type="button" title="Ubah tema">Tema</button>
+    </div>
   </header>
 
-  <section class="grid">
-    <div class="card">
+  <section class="workspace">
+    <div id="cardInput" class="card">
       <div class="head">
         <h2>Input dari Excel</h2>
         <div class="btns">
@@ -125,59 +248,89 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
         </div>
       </div>
 
-      <textarea id="blok" spellcheck="false" placeholder="Tempel angka rata-rata dan baris '-' di bawahnya..."></textarea>
+      <div class="input-body">
+        <textarea id="blok" spellcheck="false" placeholder="Tempel angka rata-rata dan baris '-' di bawahnya..."></textarea>
 
-      <div class="params">
-        <div class="field">
-          <label for="tol">Toleransi ±</label>
-          <input id="tol" type="text" inputmode="decimal" value="2">
-        </div>
-        <div class="field">
-          <label for="dec">Angka desimal (0–6)</label>
-          <div class="stepper">
-            <button id="decMin" type="button" aria-label="Kurangi desimal">−</button>
-            <input id="dec" type="number" min="0" max="6" step="1" value="1">
-            <button id="decPlus" type="button" aria-label="Tambah desimal">+</button>
+        <div>
+          <div class="params">
+            <div class="field">
+              <label for="tol">Toleransi ±</label>
+              <input id="tol" type="text" inputmode="decimal" value="2">
+            </div>
+            <div class="field">
+              <label for="dec">Angka desimal (0–6)</label>
+              <div class="stepper">
+                <button id="decMin" type="button" aria-label="Kurangi desimal">−</button>
+                <input id="dec" type="number" min="0" max="6" step="1" value="1">
+                <button id="decPlus" type="button" aria-label="Tambah desimal">+</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="sep">Pemisah desimal</label>
+              <select id="sep">
+                <option value=",">Koma (95,2)</option>
+                <option value=".">Titik (95.2)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="nb">Baris bawaan</label>
+              <input id="nb" type="text" inputmode="numeric" value="12">
+            </div>
+            <div class="field">
+              <label for="lo">Batas bawah</label>
+              <input id="lo" type="text" inputmode="decimal" value="0">
+            </div>
+            <div class="field">
+              <label for="hi">Batas atas</label>
+              <input id="hi" type="text" inputmode="decimal" value="100">
+            </div>
           </div>
-        </div>
-        <div class="field">
-          <label for="sep">Pemisah desimal</label>
-          <select id="sep">
-            <option value=",">Koma (95,2)</option>
-            <option value=".">Titik (95.2)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="nb">Baris bawaan</label>
-          <input id="nb" type="text" inputmode="numeric" value="12">
-        </div>
-        <div class="field">
-          <label for="lo">Batas bawah</label>
-          <input id="lo" type="text" inputmode="decimal" value="0">
-        </div>
-        <div class="field">
-          <label for="hi">Batas atas</label>
-          <input id="hi" type="text" inputmode="decimal" value="100">
+
+          <label class="opt">
+            <input id="withHeader" type="checkbox" checked>
+            <span>Sertakan baris rata-rata di paling atas</span>
+          </label>
         </div>
       </div>
-
-      <label class="opt">
-        <input id="withHeader" type="checkbox" checked>
-        <span>Sertakan baris rata-rata di hasil</span>
-      </label>
     </div>
 
-    <div class="card">
+    <div id="cardRandom" class="card accent-random">
       <div class="head">
-        <h2>Hasil Siap Tempel Excel</h2>
+        <div class="title-wrap">
+          <h2>Hasil Random</h2>
+          <span class="tag">Tabel 1</span>
+        </div>
         <div class="btns">
           <button id="rerollBtn" type="button">Acak Ulang</button>
-          <button id="copyBtn" class="primary" type="button">Salin ke Excel</button>
+          <button id="copyBtn" class="primary" type="button">Salin Random</button>
         </div>
       </div>
 
       <div id="status" class="status" aria-live="polite"></div>
       <textarea id="hasil" readonly spellcheck="false"></textarea>
+    </div>
+
+    <div id="cardSelisih" class="card accent-selisih">
+      <div class="head">
+        <div class="title-wrap">
+          <h2>Hasil Selisih</h2>
+          <span class="tag teal">Tabel 2</span>
+        </div>
+        <div class="btns">
+          <button id="rerollBtn2" type="button">Acak Ulang</button>
+          <button id="copyBtn2" class="teal-btn" type="button">Salin Selisih</button>
+        </div>
+      </div>
+
+      <div id="status2" class="status" aria-live="polite"></div>
+
+      <div class="selisih-wrap">
+        <textarea id="hasil2" readonly spellcheck="false"></textarea>
+        <div class="total-col" title="Pengecekan total per baris (tidak ikut tersalin)">
+          <div id="totalGutter" class="total-gutter" aria-hidden="true"></div>
+        </div>
+      </div>
+      <p class="hint">Kolom angka di sisi kanan hanya untuk memastikan total per baris = 100 dan tidak ikut tersalin.</p>
     </div>
   </section>
 </main>
@@ -316,7 +469,10 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
     const sep = $('sep').value === '.' ? '.' : ',';
 
     const status = $('status');
+    const status2 = $('status2');
     const out = $('hasil');
+    const out2 = $('hasil2');
+    const gutter = $('totalGutter');
 
     if (
       tol === null || tol < 0 ||
@@ -326,7 +482,11 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
     ) {
       status.className = 'status warn';
       status.textContent = 'Periksa parameter: toleransi ≥ 0, desimal 0–6, batas atas ≥ batas bawah, baris bawaan 1–1000.';
+      status2.className = 'status';
+      status2.innerHTML = '';
       out.value = '';
+      out2.value = '';
+      gutter.innerHTML = '';
       return;
     }
 
@@ -349,16 +509,28 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
     if (!groups.length) {
       status.className = 'status';
       status.textContent = 'Belum ada angka rata-rata yang terbaca.';
+      status2.className = 'status';
+      status2.textContent = 'Menunggu input angka.';
       out.value = '';
+      out2.value = '';
+      gutter.innerHTML = '';
       return;
     }
 
     const withHeader = $('withHeader').checked;
+    const baseVal = hi > 100 ? hi : 100;
+
     const outLines = [];
+    const outLines2 = [];
+    const gutterItems = [];
+
     let totalRows = 0;
+    let checkedRows = 0;
     let outOfRange = 0;
     let defaultUsed = 0;
     let conflictGroups = 0;
+    let allTotalExact = true;
+    let hasNegativeDiff = false;
 
     for (const g of groups) {
       const n = Math.min(1000, g.n || nb);
@@ -386,8 +558,14 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
       }
 
       if (!targets.length) {
+        if (withHeader) {
+          outLines2.push('-');
+          gutterItems.push({ text: '-', cls: 'hdr' });
+        }
         for (let r = 0; r < n; r++) {
           outLines.push(g.rawCells.map(c => c.trim() || '-').join('\t'));
+          outLines2.push('-');
+          gutterItems.push({ text: '-', cls: '' });
         }
         continue;
       }
@@ -395,6 +573,7 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
       const { X, S, orderConflict } = generateGroup(targets, n, tol, lo, hi, dec);
       if (orderConflict) conflictGroups++;
 
+      // Tabel 1 (Random)
       for (let r = 0; r < n; r++) {
         const rowCells = g.rawCells.map(c => (parseNum(c) !== null ? '-' : (c.trim() || '-')));
         activeCols.forEach((colIdx, k) => {
@@ -402,9 +581,58 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
         });
         outLines.push(rowCells.join('\t'));
       }
+
+      // Tabel 2 (Selisih rapat, hanya kolom angka)
+      const K = targets.length;
+      const baseInt = Math.round(baseVal * S);
+      const D = Array.from({ length: n }, () => new Array(K + 1));
+      const colSums = new Array(K + 1).fill(0);
+      const rowTotals = new Array(n);
+
+      for (let r = 0; r < n; r++) {
+        let sumVal = 0;
+        const first = baseInt - X[r][0];
+        D[r][0] = first;
+        sumVal += first;
+        colSums[0] += first;
+
+        for (let k = 0; k < K - 1; k++) {
+          const diff = X[r][k] - X[r][k + 1];
+          D[r][k + 1] = diff;
+          sumVal += diff;
+          colSums[k + 1] += diff;
+        }
+
+        const last = baseInt - sumVal;
+        D[r][K] = last;
+        colSums[K] += last;
+
+        const rowTot = sumVal + last;
+        rowTotals[r] = rowTot;
+        checkedRows++;
+        if (rowTot !== baseInt) allTotalExact = false;
+        for (let m = 0; m <= K; m++) {
+          if (D[r][m] < 0) hasNegativeDiff = true;
+        }
+      }
+
+      if (withHeader) {
+        const headerDiff = colSums.map(cs => fmtHeader(cs / (n * S), sep));
+        outLines2.push(headerDiff.join('\t'));
+        gutterItems.push({ text: fmtHeader(baseVal, sep), cls: 'hdr' });
+      }
+
+      for (let r = 0; r < n; r++) {
+        outLines2.push(D[r].map(v => fmtVal(v, dec, S, sep)).join('\t'));
+        const ok = rowTotals[r] === baseInt;
+        gutterItems.push({ text: fmtVal(rowTotals[r], dec, S, sep), cls: ok ? '' : 'bad' });
+      }
     }
 
     out.value = outLines.join('\n');
+    out2.value = outLines2.join('\n');
+    gutter.innerHTML = gutterItems.map(it => `<div class="${it.cls}">${it.text}</div>`).join('');
+    gutter.scrollTop = out2.scrollTop;
 
     const warnings = [];
     if (outOfRange) warnings.push(`${outOfRange} angka di luar batas [${lo}–${hi}] dilewati.`);
@@ -417,24 +645,79 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
       status.className = 'status';
       status.textContent = `${groups.length} kelompok • ${totalRows} baris dihasilkan` + (defaultUsed ? ` (${defaultUsed} kelompok memakai ${nb} baris bawaan)` : '') + '.';
     }
+
+    status2.className = 'status';
+    if (!checkedRows) {
+      status2.textContent = 'Tidak ada kolom angka valid untuk dihitung selisihnya.';
+    } else if (allTotalExact && !hasNegativeDiff) {
+      status2.innerHTML = `<span class="check-pill">✓ Total semua ${checkedRows} baris = ${fmtHeader(baseVal, sep)}</span><span>Kolom rapat tanpa '-'</span>`;
+    } else {
+      status2.innerHTML = `<span class="check-pill warn">⚠ Periksa batas 0–100 (ada selisih negatif / total berubah)</span>`;
+    }
   }
 
-  const PREFS = ['tol', 'dec', 'sep', 'nb', 'lo', 'hi'];
-  try {
-    const saved = JSON.parse(localStorage.getItem('isi_acak_prefs') || '{}');
-    for (const k of PREFS) if (saved[k] !== undefined) $(k).value = saved[k];
-    if (typeof saved.withHeader === 'boolean') $('withHeader').checked = saved.withHeader;
-    if (saved.theme) document.documentElement.dataset.theme = saved.theme;
-  } catch {}
+  // Tab switching
+  const setTab = t => {
+    const val = t === '2' ? '2' : '1';
+    $('app').dataset.tab = val;
+    $('tab1').classList.toggle('active', val === '1');
+    $('tab2').classList.toggle('active', val === '2');
+    $('tab1').setAttribute('aria-selected', String(val === '1'));
+    $('tab2').setAttribute('aria-selected', String(val === '2'));
+    syncGutterHeight();
+    savePrefs();
+  };
 
+  // Sync scroll & height gutter kolom Total
+  const syncGutterHeight = () => {
+    const h = $('hasil2').offsetHeight;
+    if (h > 0) $('totalGutter').style.height = h + 'px';
+  };
+  $('hasil2').addEventListener('scroll', () => {
+    $('totalGutter').scrollTop = $('hasil2').scrollTop;
+  });
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(syncGutterHeight).observe($('hasil2'));
+  }
+
+  // Copy helper
+  const copyFrom = async (textareaEl, btnEl, defaultLabel) => {
+    const text = textareaEl.value;
+    if (!text) return;
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      textareaEl.select();
+      ok = document.execCommand('copy');
+    }
+    btnEl.textContent = ok ? 'Tersalin!' : 'Gagal salin';
+    if (ok) btnEl.classList.add('ok');
+    setTimeout(() => {
+      btnEl.textContent = defaultLabel;
+      btnEl.classList.remove('ok');
+    }, 1500);
+  };
+
+  // Simpan & muat pengaturan lokal
+  const PREFS = ['tol', 'dec', 'sep', 'nb', 'lo', 'hi'];
   const savePrefs = () => {
     try {
       const obj = Object.fromEntries(PREFS.map(k => [k, $(k).value]));
       obj.withHeader = $('withHeader').checked;
       obj.theme = document.documentElement.dataset.theme || '';
+      obj.tab = $('app').dataset.tab || '1';
       localStorage.setItem('isi_acak_prefs', JSON.stringify(obj));
     } catch {}
   };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem('isi_acak_prefs') || '{}');
+    for (const k of PREFS) if (saved[k] !== undefined) $(k).value = saved[k];
+    if (typeof saved.withHeader === 'boolean') $('withHeader').checked = saved.withHeader;
+    if (saved.theme) document.documentElement.dataset.theme = saved.theme;
+    if (saved.tab === '2') setTab('2');
+  } catch {}
 
   let timer;
   const scheduleRun = () => {
@@ -456,29 +739,15 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
     scheduleRun();
   };
 
+  $('tab1').onclick = () => setTab('1');
+  $('tab2').onclick = () => setTab('2');
   $('ex1').onclick = () => { $('blok').value = EXAMPLE_1; run(); };
   $('ex2').onclick = () => { $('blok').value = EXAMPLE_2; run(); };
   $('clearBtn').onclick = () => { $('blok').value = ''; run(); $('blok').focus(); };
   $('rerollBtn').onclick = run;
-
-  $('copyBtn').onclick = async () => {
-    const text = $('hasil').value;
-    if (!text) return;
-    let ok = true;
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      $('hasil').select();
-      ok = document.execCommand('copy');
-    }
-    const btn = $('copyBtn');
-    btn.textContent = ok ? 'Tersalin!' : 'Gagal salin';
-    if (ok) btn.classList.add('ok');
-    setTimeout(() => {
-      btn.textContent = 'Salin ke Excel';
-      btn.classList.remove('ok');
-    }, 1500);
-  };
+  $('rerollBtn2').onclick = run;
+  $('copyBtn').onclick = () => copyFrom($('hasil'), $('copyBtn'), 'Salin Random');
+  $('copyBtn2').onclick = () => copyFrom($('hasil2'), $('copyBtn2'), 'Salin Selisih');
 
   $('themeBtn').onclick = () => {
     const cur = document.documentElement.dataset.theme;
@@ -487,7 +756,7 @@ textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-off
     savePrefs();
   };
 
-  $('blok').value = EXAMPLE_1;
+  $('blok').value = EXAMPLE_2;
   run();
 
   if ('serviceWorker' in navigator) {
