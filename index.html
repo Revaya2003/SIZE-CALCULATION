@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2563eb">
+<title>Isi Acak dari Rata-rata</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f4f4f5,#0f1115);
+  --card:light-dark(#ffffff,#181b22);
+  --field:light-dark(#fafafa,#111318);
+  --ink:light-dark(#18181b,#f4f4f5);
+  --muted:light-dark(#64748b,#94a3b8);
+  --line:light-dark(#e2e8f0,#2a303c);
+  --acc:light-dark(#2563eb,#3b82f6);
+  --acc-h:light-dark(#1d4ed8,#2563eb);
+  --warn-bg:light-dark(#fef3c7,#3b2a10);
+  --warn-ink:light-dark(#92400e,#fcd34d);
+  --ok:light-dark(#16a34a,#22c55e);
+  --r:10px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+main{max-width:1180px;margin:auto;padding:20px clamp(14px,3vw,28px) 36px}
+header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:18px;flex-wrap:wrap;
+}
+h1{font-size:20px;margin:0;letter-spacing:-.02em}
+.sub{margin:2px 0 0;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--r);
+  padding:16px;
+}
+.head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:8px;margin-bottom:10px;flex-wrap:wrap;
+}
+.head h2{font-size:14px;font-weight:600;margin:0}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+button{
+  font:600 13px/1 inherit;
+  height:34px;padding:0 12px;
+  border-radius:7px;border:1px solid var(--line);
+  background:var(--field);color:var(--ink);
+  cursor:pointer;transition:background .12s,border-color .12s;
+}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.primary:hover{background:var(--acc-h);border-color:var(--acc-h)}
+button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+textarea{
+  width:100%;height:300px;resize:vertical;display:block;
+  font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);background:var(--field);
+  border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;white-space:pre;tab-size:10;
+}
+textarea:focus,input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.params{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+  margin-top:12px;
+}
+@media(max-width:520px){.params{grid-template-columns:repeat(2,1fr)}}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.field input[type=text],.field input[type=number],.field select{
+  width:100%;height:36px;padding:0 10px;
+  font:14px inherit;font-variant-numeric:tabular-nums;
+  color:var(--ink);background:var(--field);
+  border:1px solid var(--line);border-radius:7px;
+}
+.field select{cursor:pointer}
+.stepper{display:flex;gap:4px}
+.stepper button{width:34px;height:36px;padding:0;font-size:16px;flex:none}
+.stepper input{text-align:center;flex:1}
+.opt{
+  display:flex;align-items:center;gap:8px;
+  margin-top:12px;font-size:13px;color:var(--muted);user-select:none;
+}
+.opt input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+.status{
+  margin-bottom:10px;font-size:12.5px;color:var(--muted);
+  min-height:18px;
+}
+.status.warn{
+  background:var(--warn-bg);color:var(--warn-ink);
+  padding:8px 10px;border-radius:7px;
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Isi Acak dari Rata-rata</h1>
+      <p class="sub">Tempel dari Excel → otomatis isi baris <code>-</code> dengan rata-rata tepat, batas atas/bawah ketat, dan aturan mutlak kiri ≥ kanan.</p>
+    </div>
+    <button id="themeBtn" type="button" title="Ubah tema">Tema</button>
+  </header>
+
+  <section class="grid">
+    <div class="card">
+      <div class="head">
+        <h2>Input dari Excel</h2>
+        <div class="btns">
+          <button id="ex1" type="button">Contoh 1 Kolom</button>
+          <button id="ex2" type="button">Contoh Multi-Kolom</button>
+          <button id="clearBtn" type="button">Kosongkan</button>
+        </div>
+      </div>
+
+      <textarea id="blok" spellcheck="false" placeholder="Tempel angka rata-rata dan baris '-' di bawahnya..."></textarea>
+
+      <div class="params">
+        <div class="field">
+          <label for="tol">Toleransi ±</label>
+          <input id="tol" type="text" inputmode="decimal" value="2">
+        </div>
+        <div class="field">
+          <label for="dec">Angka desimal (0–6)</label>
+          <div class="stepper">
+            <button id="decMin" type="button" aria-label="Kurangi desimal">−</button>
+            <input id="dec" type="number" min="0" max="6" step="1" value="1">
+            <button id="decPlus" type="button" aria-label="Tambah desimal">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="sep">Pemisah desimal</label>
+          <select id="sep">
+            <option value=",">Koma (95,2)</option>
+            <option value=".">Titik (95.2)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nb">Baris bawaan</label>
+          <input id="nb" type="text" inputmode="numeric" value="12">
+        </div>
+        <div class="field">
+          <label for="lo">Batas bawah</label>
+          <input id="lo" type="text" inputmode="decimal" value="0">
+        </div>
+        <div class="field">
+          <label for="hi">Batas atas</label>
+          <input id="hi" type="text" inputmode="decimal" value="100">
+        </div>
+      </div>
+
+      <label class="opt">
+        <input id="withHeader" type="checkbox" checked>
+        <span>Sertakan baris rata-rata di hasil</span>
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="head">
+        <h2>Hasil Siap Tempel Excel</h2>
+        <div class="btns">
+          <button id="rerollBtn" type="button">Acak Ulang</button>
+          <button id="copyBtn" class="primary" type="button">Salin ke Excel</button>
+        </div>
+      </div>
+
+      <div id="status" class="status" aria-live="polite"></div>
+      <textarea id="hasil" readonly spellcheck="false"></textarea>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+
+  const EXAMPLE_1 = '95\n' + Array(12).fill('-').join('\n');
+  const EXAMPLE_2 = '100\t96\t95\n' + Array(10).fill('-\t-\t-').join('\n');
+
+  const parseNum = s => {
+    s = String(s).trim();
+    if (!/^-?\d[\d.,]*$/.test(s)) return null;
+    const neg = s.startsWith('-');
+    const body = neg ? s.slice(1) : s;
+    const c = Math.max(body.lastIndexOf(','), body.lastIndexOf('.'));
+    const v = c < 0 ? +body : +(body.slice(0, c).replace(/[.,]/g, '') + '.' + body.slice(c + 1));
+    return Number.isFinite(v) ? (neg ? -v : v) : null;
+  };
+
+  const fmtVal = (scaledInt, dec, scale, sep) => (scaledInt / scale).toFixed(dec).replace('.', sep);
+  const fmtHeader = (v, sep) => String(+v.toFixed(6)).replace('.', sep);
+  const randInt = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+
+  function generateGroup(targets, n, tol, lo, hi, dec) {
+    const K = targets.length;
+    const S = Math.pow(10, dec);
+    const gMin = Math.ceil(lo * S - 1e-9);
+    const gMax = Math.floor(hi * S + 1e-9);
+
+    const L = new Array(K);
+    const U = new Array(K);
+    const sums = new Array(K);
+    let orderConflict = false;
+
+    for (let c = 0; c < K; c++) {
+      const T = targets[c];
+      let lc = Math.max(gMin, Math.ceil((T - tol) * S - 1e-9));
+      let uc = Math.min(gMax, Math.floor((T + tol) * S + 1e-9));
+      if (lc > uc) {
+        const fl = Math.max(gMin, Math.floor(T * S + 1e-9));
+        const cl = Math.min(gMax, Math.ceil(T * S - 1e-9));
+        lc = Math.min(fl, cl);
+        uc = Math.max(fl, cl);
+      }
+      let sum = Math.round(T * n * S);
+      sum = Math.max(n * lc, Math.min(n * uc, sum));
+      L[c] = lc;
+      U[c] = uc;
+      sums[c] = sum;
+    }
+
+    // Aturan mutlak: Kiri >= Kanan
+    for (let c = 1; c < K; c++) {
+      if (sums[c] > sums[c - 1]) {
+        orderConflict = true;
+        sums[c] = sums[c - 1];
+      }
+      if (U[c] > U[c - 1]) U[c] = U[c - 1];
+      const q = Math.floor(sums[c] / n);
+      const rem = sums[c] - n * q;
+      if (L[c] > q) L[c] = q;
+      if (U[c] < q + (rem > 0 ? 1 : 0)) U[c] = q + (rem > 0 ? 1 : 0);
+    }
+
+    const X = Array.from({ length: n }, () => new Array(K));
+    for (let c = 0; c < K; c++) {
+      const q = Math.floor(sums[c] / n);
+      const rem = sums[c] - n * q;
+      for (let r = 0; r < n; r++) {
+        X[r][c] = r < rem ? q + 1 : q;
+      }
+    }
+
+    if (n > 1) {
+      const steps = Math.min(60000, Math.max(400, n * K * 25));
+      for (let s = 0; s < steps; s++) {
+        const i = Math.floor(Math.random() * n);
+        let j = Math.floor(Math.random() * (n - 1));
+        if (j >= i) j++;
+
+        let c1 = Math.floor(Math.random() * K);
+        let c2 = c1;
+        if (K > 1 && Math.random() < 0.5) {
+          c2 = Math.floor(Math.random() * K);
+          if (c1 > c2) [c1, c2] = [c2, c1];
+        }
+
+        let dMin = -Infinity;
+        let dMax = Infinity;
+
+        for (let c = c1; c <= c2; c++) {
+          const xi = X[i][c], xj = X[j][c];
+          const loD = Math.max(L[c] - xi, xj - U[c]);
+          const hiD = Math.min(U[c] - xi, xj - L[c]);
+          if (loD > dMin) dMin = loD;
+          if (hiD < dMax) dMax = hiD;
+        }
+
+        if (c1 > 0) {
+          dMax = Math.min(dMax, X[i][c1 - 1] - X[i][c1]);
+          dMin = Math.max(dMin, X[j][c1] - X[j][c1 - 1]);
+        }
+        if (c2 < K - 1) {
+          dMin = Math.max(dMin, X[i][c2 + 1] - X[i][c2]);
+          dMax = Math.min(dMax, X[j][c2] - X[j][c2 + 1]);
+        }
+
+        if (dMin < dMax) {
+          const d = randInt(dMin, dMax);
+          if (d !== 0) {
+            for (let c = c1; c <= c2; c++) {
+              X[i][c] += d;
+              X[j][c] -= d;
+            }
+          }
+        }
+      }
+
+      for (let r = n - 1; r > 0; r--) {
+        const k = Math.floor(Math.random() * (r + 1));
+        [X[r], X[k]] = [X[k], X[r]];
+      }
+    }
+
+    return { X, S, orderConflict };
+  }
+
+  function run() {
+    const tol = parseNum($('tol').value);
+    const nb = parseNum($('nb').value);
+    const lo = parseNum($('lo').value);
+    const hi = parseNum($('hi').value);
+    const dec = parseInt($('dec').value, 10);
+    const sep = $('sep').value === '.' ? '.' : ',';
+
+    const status = $('status');
+    const out = $('hasil');
+
+    if (
+      tol === null || tol < 0 ||
+      lo === null || hi === null || hi < lo ||
+      nb === null || nb < 1 || nb > 1000 || nb % 1 !== 0 ||
+      !Number.isInteger(dec) || dec < 0 || dec > 6
+    ) {
+      status.className = 'status warn';
+      status.textContent = 'Periksa parameter: toleransi ≥ 0, desimal 0–6, batas atas ≥ batas bawah, baris bawaan 1–1000.';
+      out.value = '';
+      return;
+    }
+
+    const raw = $('blok').value.replace(/\r/g, '');
+    const useTab = raw.includes('\t');
+    const lines = raw.split('\n');
+
+    const groups = [];
+    for (const line of lines) {
+      if (!line.trim()) continue;
+      const cells = line.split(useTab ? '\t' : /\s+/);
+      const nums = cells.map(parseNum);
+      if (nums.some(v => v !== null)) {
+        groups.push({ rawCells: cells, nums, n: 0 });
+      } else if (groups.length) {
+        groups[groups.length - 1].n++;
+      }
+    }
+
+    if (!groups.length) {
+      status.className = 'status';
+      status.textContent = 'Belum ada angka rata-rata yang terbaca.';
+      out.value = '';
+      return;
+    }
+
+    const withHeader = $('withHeader').checked;
+    const outLines = [];
+    let totalRows = 0;
+    let outOfRange = 0;
+    let defaultUsed = 0;
+    let conflictGroups = 0;
+
+    for (const g of groups) {
+      const n = Math.min(1000, g.n || nb);
+      if (!g.n) defaultUsed++;
+      totalRows += n;
+
+      const activeCols = [];
+      const targets = [];
+      g.nums.forEach((v, idx) => {
+        if (v === null) return;
+        if (v < lo || v > hi) {
+          outOfRange++;
+          return;
+        }
+        activeCols.push(idx);
+        targets.push(v);
+      });
+
+      if (withHeader) {
+        const headerCells = g.rawCells.map((cell, idx) => {
+          const v = g.nums[idx];
+          return v !== null ? fmtHeader(v, sep) : cell.trim();
+        });
+        outLines.push(headerCells.join('\t'));
+      }
+
+      if (!targets.length) {
+        for (let r = 0; r < n; r++) {
+          outLines.push(g.rawCells.map(c => c.trim() || '-').join('\t'));
+        }
+        continue;
+      }
+
+      const { X, S, orderConflict } = generateGroup(targets, n, tol, lo, hi, dec);
+      if (orderConflict) conflictGroups++;
+
+      for (let r = 0; r < n; r++) {
+        const rowCells = g.rawCells.map(c => (parseNum(c) !== null ? '-' : (c.trim() || '-')));
+        activeCols.forEach((colIdx, k) => {
+          rowCells[colIdx] = fmtVal(X[r][k], dec, S, sep);
+        });
+        outLines.push(rowCells.join('\t'));
+      }
+    }
+
+    out.value = outLines.join('\n');
+
+    const warnings = [];
+    if (outOfRange) warnings.push(`${outOfRange} angka di luar batas [${lo}–${hi}] dilewati.`);
+    if (conflictGroups) warnings.push(`${conflictGroups} kelompok punya rata-rata kiri < kanan; kolom kanan disesuaikan agar Kiri ≥ Kanan tetap terpenuhi.`);
+
+    if (warnings.length) {
+      status.className = 'status warn';
+      status.textContent = warnings.join(' ');
+    } else {
+      status.className = 'status';
+      status.textContent = `${groups.length} kelompok • ${totalRows} baris dihasilkan` + (defaultUsed ? ` (${defaultUsed} kelompok memakai ${nb} baris bawaan)` : '') + '.';
+    }
+  }
+
+  const PREFS = ['tol', 'dec', 'sep', 'nb', 'lo', 'hi'];
+  try {
+    const saved = JSON.parse(localStorage.getItem('isi_acak_prefs') || '{}');
+    for (const k of PREFS) if (saved[k] !== undefined) $(k).value = saved[k];
+    if (typeof saved.withHeader === 'boolean') $('withHeader').checked = saved.withHeader;
+    if (saved.theme) document.documentElement.dataset.theme = saved.theme;
+  } catch {}
+
+  const savePrefs = () => {
+    try {
+      const obj = Object.fromEntries(PREFS.map(k => [k, $(k).value]));
+      obj.withHeader = $('withHeader').checked;
+      obj.theme = document.documentElement.dataset.theme || '';
+      localStorage.setItem('isi_acak_prefs', JSON.stringify(obj));
+    } catch {}
+  };
+
+  let timer;
+  const scheduleRun = () => {
+    savePrefs();
+    clearTimeout(timer);
+    timer = setTimeout(run, 100);
+  };
+
+  for (const id of ['blok', 'tol', 'dec', 'nb', 'lo', 'hi']) $(id).addEventListener('input', scheduleRun);
+  $('sep').addEventListener('change', scheduleRun);
+  $('withHeader').addEventListener('change', scheduleRun);
+
+  $('decMin').onclick = () => {
+    $('dec').value = Math.max(0, (parseInt($('dec').value, 10) || 0) - 1);
+    scheduleRun();
+  };
+  $('decPlus').onclick = () => {
+    $('dec').value = Math.min(6, (parseInt($('dec').value, 10) || 0) + 1);
+    scheduleRun();
+  };
+
+  $('ex1').onclick = () => { $('blok').value = EXAMPLE_1; run(); };
+  $('ex2').onclick = () => { $('blok').value = EXAMPLE_2; run(); };
+  $('clearBtn').onclick = () => { $('blok').value = ''; run(); $('blok').focus(); };
+  $('rerollBtn').onclick = run;
+
+  $('copyBtn').onclick = async () => {
+    const text = $('hasil').value;
+    if (!text) return;
+    let ok = true;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      $('hasil').select();
+      ok = document.execCommand('copy');
+    }
+    const btn = $('copyBtn');
+    btn.textContent = ok ? 'Tersalin!' : 'Gagal salin';
+    if (ok) btn.classList.add('ok');
+    setTimeout(() => {
+      btn.textContent = 'Salin ke Excel';
+      btn.classList.remove('ok');
+    }, 1500);
+  };
+
+  $('themeBtn').onclick = () => {
+    const cur = document.documentElement.dataset.theme;
+    const isDark = cur ? cur === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+    savePrefs();
+  };
+
+  $('blok').value = EXAMPLE_1;
+  run();
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+})();
+</script>
+</body>
+</html>
